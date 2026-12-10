@@ -1,0 +1,66 @@
+name: CI Smoke Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: 'Target browser for smoke execution'
+        required: true
+        default: 'chrome'
+        type: choice
+        options:
+          - chrome
+          - firefox
+          - edge
+
+jobs:
+  smoke-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Set up Chrome Browser
+        if: ${{ (github.event.inputs.browser || 'chrome') == 'chrome' }}
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Set up Firefox Browser
+        if: ${{ github.event.inputs.browser == 'firefox' }}
+        uses: browser-actions/setup-firefox@v1
+
+      - name: Set up Edge Browser
+        if: ${{ github.event.inputs.browser == 'edge' }}
+        uses: browser-actions/setup-edge@v1
+
+      - name: Run ZigWheels Smoke Suite
+        env:
+          TARGET_BROWSER: ${{ github.event.inputs.browser || 'chrome' }}
+        run: |
+          mvn clean test \
+            -DsuiteXmlFile=src/test/resources/suites/smoke.xml \
+            -Dbrowser=${TARGET_BROWSER} \
+            -Dheadless=true
+
+      - name: Upload Extent Reports, Logs & Failure Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-artifacts-${{ github.event.inputs.browser || 'chrome' }}
+          path: |
+            reports/
+            screenshots/
+            target/surefire-reports/
+          retention-days: 14

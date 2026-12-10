@@ -1,0 +1,27 @@
+# Maven build output
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# Test execution outputs (generated at runtime; archived proof lives in docs/)
+reports/
+screenshots/
+test-output/
+performance-testing/results/
+*.log
+
+# IDE & OS metadata (keep shared .vscode/ configs tracked)
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db
+
+# Local secrets / environment overrides (never commit credentials)
+.env
+*.local.properties

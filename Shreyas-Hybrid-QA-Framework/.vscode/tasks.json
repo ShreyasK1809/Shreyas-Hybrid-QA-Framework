@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Maven: Compile Project (Java 25)",
+      "type": "shell",
+      "command": "mvn clean test-compile",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Maven: Run Smoke Suite (Headless Chrome)",
+      "type": "shell",
+      "command": "mvn test -DsuiteXmlFile=src/test/resources/suites/smoke.xml -Dbrowser=chrome -Dheadless=true",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Maven: Run Smoke Suite (Visible Chrome)",
+      "type": "shell",
+      "command": "mvn test -DsuiteXmlFile=src/test/resources/suites/smoke.xml -Dbrowser=chrome -Dheadless=false",
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Maven: Run Full Regression Suite",
+      "type": "shell",
+      "command": "mvn clean test -DsuiteXmlFile=testng.xml -Dbrowser=chrome -Dheadless=true",
+      "group": "test",
+      "problemMatcher": []
+    }
+  ]
+}

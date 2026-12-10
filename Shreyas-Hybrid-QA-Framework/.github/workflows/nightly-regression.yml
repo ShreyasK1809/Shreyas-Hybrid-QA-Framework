@@ -1,0 +1,52 @@
+name: Nightly Cross-Browser Regression
+
+on:
+  schedule:
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  regression-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [ chrome, firefox ]
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Set up Chrome
+        if: ${{ matrix.browser == 'chrome' }}
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Set up Firefox
+        if: ${{ matrix.browser == 'firefox' }}
+        uses: browser-actions/setup-firefox@v1
+
+      - name: Run Full Regression Suite (${{ matrix.browser }})
+        run: |
+          mvn clean test \
+            -DsuiteXmlFile=testng.xml \
+            -Dbrowser=${{ matrix.browser }} \
+            -Dheadless=true
+
+      - name: Upload Regression Artifacts (${{ matrix.browser }})
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-regression-${{ matrix.browser }}
+          path: |
+            reports/
+            screenshots/
+            target/surefire-reports/
+          retention-days: 14

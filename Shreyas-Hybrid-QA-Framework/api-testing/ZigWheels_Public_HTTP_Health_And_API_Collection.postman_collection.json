@@ -1,0 +1,295 @@
+{
+  "info": {
+    "_postman_id": "a7f2c910-4b8d-4f12-9a31-zigwheels001",
+    "name": "ZigWheels QA - Public HTTP Health & REST Contract Collection",
+    "description": "Read-only public HTTP health checks for ZigWheels routes plus authorized JSON REST API contract tests (JSONPlaceholder sandbox). Does NOT target private/undocumented ZigWheels backend APIs or perform destructive actions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. ZigWheels Public Read-Only HTTP Health Checks",
+      "item": [
+        {
+          "name": "GET Homepage Health Check",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response time is below 5000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+                  "});",
+                  "pm.test('Content-Type is HTML', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html');",
+                  "});",
+                  "pm.test('Response body contains ZigWheels brand', function () {",
+                  "    pm.expect(pm.response.text().toLowerCase()).to.include('zigwheels');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/html"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": ["{{baseUrl}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "GET New Cars Catalog",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body references New Cars', function () {",
+                  "    pm.expect(pm.response.text().toLowerCase()).to.include('new cars');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/newcars",
+              "host": ["{{baseUrl}}"],
+              "path": ["newcars"]
+            }
+          }
+        },
+        {
+          "name": "GET New Bikes Catalog",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body references New Bikes', function () {",
+                  "    pm.expect(pm.response.text().toLowerCase()).to.include('new bikes');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/newbikes",
+              "host": ["{{baseUrl}}"],
+              "path": ["newbikes"]
+            }
+          }
+        },
+        {
+          "name": "GET Used Cars Pune Listing",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body references Used Cars in Pune', function () {",
+                  "    pm.expect(pm.response.text().toLowerCase()).to.include('pune');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/used-car/{{defaultCity}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["used-car", "{{defaultCity}}"]
+            }
+          }
+        },
+        {
+          "name": "GET Vehicle Detail - Tata Punch",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body references Tata Punch', function () {",
+                  "    pm.expect(pm.response.text().toLowerCase()).to.include('tata punch');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/tata-cars/punch/",
+              "host": ["{{baseUrl}}"],
+              "path": ["tata-cars", "punch", ""]
+            }
+          }
+        },
+        {
+          "name": "GET Invalid Route (Negative Test - No 5xx)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Server does not crash with 5xx error', function () {",
+                  "    pm.expect(pm.response.code).to.be.below(500);",
+                  "});",
+                  "pm.test('Expected 404 Not Found or controlled redirect', function () {",
+                  "    pm.expect([404, 301, 302, 200]).to.include(pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/nonexistent-vehicle-qa-check-404",
+              "host": ["{{baseUrl}}"],
+              "path": ["nonexistent-vehicle-qa-check-404"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Authorized Public JSON REST API Contract Tests (Sandbox)",
+      "item": [
+        {
+          "name": "GET Sample Vehicle Review Post (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200 OK', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response is valid JSON with required schema keys', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id', 1);",
+                  "    pm.expect(json).to.have.property('userId');",
+                  "    pm.expect(json).to.have.property('title');",
+                  "    pm.expect(json).to.have.property('body');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockApiBaseUrl}}/posts/1",
+              "host": ["{{mockApiBaseUrl}}"],
+              "path": ["posts", "1"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Sample Review Payload (Positive)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 201 Created', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test('Created payload echoes title and returns id', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json.title).to.eql('Tata Punch QA Review');",
+                  "    pm.expect(json).to.have.property('id');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Tata Punch QA Review\",\n  \"body\": \"Automated API contract verification payload.\",\n  \"userId\": 101\n}"
+            },
+            "url": {
+              "raw": "{{mockApiBaseUrl}}/posts",
+              "host": ["{{mockApiBaseUrl}}"],
+              "path": ["posts"]
+            }
+          }
+        },
+        {
+          "name": "GET Non-Existent Resource (Negative - 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 404 Not Found', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{mockApiBaseUrl}}/posts/999999",
+              "host": ["{{mockApiBaseUrl}}"],
+              "path": ["posts", "999999"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
